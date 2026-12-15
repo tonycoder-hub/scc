@@ -577,9 +577,14 @@ func ProcessConstants() {
 	}
 
 	// Fix for https://github.com/boyter/scc/issues/250
+	// Clean the paths as well so that "./vendor" or "vendor//" match the
+	// directory the same way "vendor" does.
 	fixedPath := make([]string, 0, len(PathDenyList))
 	for _, path := range PathDenyList {
-		fixedPath = append(fixedPath, strings.TrimRight(path, "/"))
+		if path != "" {
+			path = filepath.Clean(path)
+		}
+		fixedPath = append(fixedPath, path)
 	}
 	PathDenyList = fixedPath
 

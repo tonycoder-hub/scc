@@ -3,6 +3,7 @@
 package processor
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -38,11 +39,26 @@ func TestProcessConstantsIdempotent(t *testing.T) {
 }
 
 func TestProcessConstantsPathExclude(t *testing.T) {
-	PathDenyList = []string{"testing/"}
+	cases := []struct {
+		path string
+		want string
+	}{
+		{"testing/", "testing"},
+		{"./vendor", "vendor"},
+		{"./level1/level2/", "level1/level2"},
+		{"level1//level2", "level1/level2"},
+	}
+
+	PathDenyList = []string{}
+	for _, c := range cases {
+		PathDenyList = append(PathDenyList, c.path)
+	}
 	ProcessConstants()
 
-	if PathDenyList[0] != "testing" {
-		t.Error("expected / to be trimmed")
+	for i, c := range cases {
+		if got := filepath.ToSlash(PathDenyList[i]); got != c.want {
+			t.Errorf("expected %q to be cleaned to %q got %q", c.path, c.want, got)
+		}
 	}
 
 	PathDenyList = []string{}
